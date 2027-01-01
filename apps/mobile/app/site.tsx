@@ -77,7 +77,7 @@ export default function SiteScreen() {
         <Text selectable style={{ fontSize: 12 }}>Public precision ≥ {site.location_accuracy_m} m. Exact evidence geometry is not exposed here.</Text>
       </View>
 
-      {site.status !== "verified_clean" && (
+      {site.status !== "verified_clean" && site.status !== "archived" && (
         <Pressable onPress={() => router.push({ pathname: "/cleanup", params: { siteId: site.id } })} style={{ minHeight: 56, justifyContent: "center", alignItems: "center", borderWidth: 2, borderColor: ink, borderRadius: 18, backgroundColor: pink }}>
           <Text selectable style={{ fontSize: 17, fontWeight: "900" }}>we cleaned it</Text>
         </Pressable>

@@ -5,7 +5,7 @@ export async function GET(request: NextRequest) {
   const latitude = Number(request.nextUrl.searchParams.get("lat"));
   const longitude = Number(request.nextUrl.searchParams.get("lng"));
   const radius = Math.min(50000, Math.max(50, Number(request.nextUrl.searchParams.get("radius")) || 5000));
-  const limit = Math.min(250, Math.max(1, Number(request.nextUrl.searchParams.get("limit")) || 100));
+  const limit = Math.min(250, Math.max(1, Math.floor(Number(request.nextUrl.searchParams.get("limit")) || 100)));
 
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
     return NextResponse.json({ error: "Valid lat/lng are required." }, { status: 400 });

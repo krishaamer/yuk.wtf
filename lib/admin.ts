@@ -43,11 +43,14 @@ export async function establishAdminSession(submitted: string) {
 }
 
 export async function clearAdminSession() {
-  (await cookies()).set(COOKIE, "", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path: "/",
-    maxAge: 0,
-  });
+  const store = await cookies();
+  for (const cookiePath of ["/", "/admin"]) {
+    store.set(COOKIE, "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: cookiePath,
+      maxAge: 0,
+    });
+  }
 }

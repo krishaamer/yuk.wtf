@@ -39,7 +39,7 @@ async function uploadDerivative(formData: FormData) {
   }
 
   const rows = await supabaseRest<Array<{ id: string; observation_id: string }>>(
-    `yuk_media?id=eq.${encodeURIComponent(mediaId)}&select=id,observation_id&limit=1`,
+    `yuk_media?id=eq.${encodeURIComponent(mediaId)}&redaction_status=eq.pending&select=id,observation_id&limit=1`,
   );
   const media = rows[0];
   if (!media) return;
@@ -76,7 +76,7 @@ async function resolveWithoutDerivative(formData: FormData) {
   const note = String(formData.get("note") || "").trim();
   if (!mediaId || !["not_needed", "blocked"].includes(status)) return;
 
-  await supabaseRest(`yuk_media?id=eq.${encodeURIComponent(mediaId)}`, {
+  await supabaseRest(`yuk_media?id=eq.${encodeURIComponent(mediaId)}&redaction_status=eq.pending`, {
     method: "PATCH",
     headers: { Prefer: "return=minimal" },
     body: JSON.stringify({
