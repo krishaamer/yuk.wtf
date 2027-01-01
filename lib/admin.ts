@@ -36,12 +36,21 @@ export async function establishAdminSession(submitted: string) {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
-    path: "/admin",
+    path: "/",
     maxAge: 60 * 60 * 12,
   });
   return true;
 }
 
 export async function clearAdminSession() {
-  (await cookies()).delete(COOKIE);
+  const store = await cookies();
+  for (const cookiePath of ["/", "/admin"]) {
+    store.set(COOKIE, "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: cookiePath,
+      maxAge: 0,
+    });
+  }
 }
