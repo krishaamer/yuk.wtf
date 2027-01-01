@@ -2,6 +2,31 @@
 
 import { useEffect, useState } from 'react';
 
+// @haam/analytics 1.0.0 · vendored from haam-microsite/packages/analytics.
+// An opt-out only. This cookie never confers access or grants consent.
+function haamInternalTraffic() {
+  if (typeof document === "undefined") return false;
+  try {
+    const flags = (document.cookie || "").split(/;\s*/);
+    if (flags.includes("__Secure-haam_internal=agent")) return true;
+    return flags.includes("__Secure-haam_internal=owner") &&
+      !flags.includes("__Secure-haam_test=1");
+  } catch { return true; }
+}
+
+// Only a deliberate, confirmed visit to the settings fragment changes this host.
+if (typeof window !== "undefined" && window.top === window &&
+    window.location.hash === "#haam-analytics-settings" && window.location.protocol === "https:") {
+  const active = haamInternalTraffic();
+  const action = active ? "Remove the owner exclusion" : "Exclude this browser from analytics";
+  if (window.confirm(action + " on " + window.location.hostname + "? Analytics consent stays unchanged.")) {
+    document.cookie = "__Secure-haam_internal=owner; Path=/; Secure; SameSite=Lax; Max-Age=" + (active ? 0 : 31536000);
+    window.alert(haamInternalTraffic() === active ? "Setting unchanged. Check cookie permissions or agent settings." :
+      active ? "Owner exclusion removed." : "This browser is excluded.");
+  }
+  window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+}
+
 // Only this public landing page may embed the tag. A sandbox without
 // allow-same-origin isolates controls, app history, cookies and storage.
 const home = 'https://www.yuk.wtf/platform';
@@ -46,6 +71,7 @@ const documentSource = (clientId: string) => `<!doctype html>
   src="https://www.googletagmanager.com/gtag/js?id=G-2JS9WPRSJB"></script>`;
 
 function eligible() {
+  if (haamInternalTraffic()) return false;
   return window.top === window && location.href === home
     && navigator.doNotTrack !== '1'
     && !('globalPrivacyControl' in navigator && navigator.globalPrivacyControl === true)
@@ -124,6 +150,7 @@ export default function VisitAnalytics() {
 function countPublicView() {
   const page = location.href;
   function eligibleForView() {
+    if (haamInternalTraffic()) return false;
     try {
       return window.top === window && location.protocol === "https:" &&
         ["www.yuk.wtf"].includes(location.host) &&
