@@ -1,3 +1,5 @@
+import VisitAnalytics from "@/components/VisitAnalytics";
+
 const capabilities = [
   ["Capture", "Camera-first personal discards and litter observations with AI interpretation, confidence and source provenance."],
   ["Sites", "Persistent physical places that accumulate evidence instead of disposable trashpoint pins."],
@@ -42,6 +44,7 @@ export default function PlatformPage() {
             Personal discards can stay private. Litter can become public evidence. Cleanup adds an intervention. Reappearance adds another observation. Nothing important needs to be destroyed to make the interface look current.
           </p>
         </section>
+        <VisitAnalytics />
       </div>
     </main>
   );
